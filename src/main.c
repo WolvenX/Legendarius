@@ -5,6 +5,7 @@
 #include "data/maps.h"
 #include "input.h"
 #include "player.h"
+#include "entity.h"
 
 #define WINDOW_SCALE 2
 
@@ -34,6 +35,7 @@ int main(void) {
   }
 
   room_enter(&OVERWORLD);
+  entity_spawn_room(&OVERWORLD);
 
   Player player;
   player_place(&player, 7, 5);
@@ -52,18 +54,31 @@ int main(void) {
     if (!room_is_transitioning()) {
       input_poll(&input);
 
+      /* player movement */
       int dx = input.right - input.left;
       int dy = input.down - input.up;
-
       if (room_current()) {
         if (player_update(&player, dx, dy, room_current()->tiles)) {
-          if (room_current() == &OVERWORLD)
+          if (room_current() == &OVERWORLD) {
             room_enter(&DUNGEON_BOSS);
-          else
+            entity_spawn_room(&DUNGEON_BOSS);
+          } else {
             room_enter(&OVERWORLD);
+            entity_spawn_room(&OVERWORLD);
+          }
           player_place(&player, 7, 5);
         }
       }
+
+      /* update entities */
+      entity_update_all(player.x, player.y);
+
+      /* contact damage */
+      Entity *hit = NULL;
+      if (entity_overlaps(player.x, player.y, PLAYER_W, PLAYER_H, &hit))
+        player_take_damage(&player);
+
+      entity_cleanup();
     }
 
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
@@ -72,9 +87,19 @@ int main(void) {
     if (room_current())
       render_room(ren, room_current());
 
-    /* draw player */
-    int sprite = player.has_sword ? SPRITE_HERO_SWORD : SPRITE_HERO;
-    render_sprite(ren, sprite, player.x, player.y, player.dir == 3);
+    /* draw entities */
+    for (int i = 0; i < g_entity_count; i++) {
+      Entity *e = &g_entities[i];
+      if (!e->alive) continue;
+      int flip = (e->dir == 3) ? 0 : 1; /* flip when facing left */
+      render_sprite(ren, e->sprite_idx, e->x, e->y, flip);
+    }
+
+    /* draw player (blink during iframes) */
+    if (player.iframes == 0 || (player.iframes / 4) % 2 == 0) {
+      int sprite = player.has_sword ? SPRITE_HERO_SWORD : SPRITE_HERO;
+      render_sprite(ren, sprite, player.x, player.y, player.dir == 3);
+    }
 
     /* fade overlay */
     int alpha = room_fade_alpha();

@@ -37,6 +37,12 @@ enum {
   SPRITE_SWORD_ARC  = 20,
 };
 
+/* Entity / enemy types */
+enum {
+  ENT_MOBLIN = 0,
+  ENT_BOSS,
+};
+
 /* Tile property flags */
 enum {
   TILE_SOLID  = 1 << 0,
@@ -44,10 +50,14 @@ enum {
   TILE_DOOR_F = 1 << 2,
 };
 
+#define MAX_SPAWNS 8
+
 /* A room is a grid of tile indices + metadata */
 typedef struct {
   uint8_t tiles[ROOM_ROWS][ROOM_COLS];  /* tile index per cell */
   int     is_dungeon;                    /* 0 = overworld, 1 = dungeon */
+  int     spawn_count;                   /* number of entity spawns */
+  struct { int col, row, type; } spawns[MAX_SPAWNS];
 } Room;
 
 #endif /* TILES_H_ */

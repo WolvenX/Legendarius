@@ -10,6 +10,7 @@ void player_place(Player *p, int tile_col, int tile_row) {
   p->has_sword = 0;
   p->hp = 3;
   p->max_hp = 3;
+  p->iframes = 0;
 }
 
 static int tile_at(const uint8_t tiles[ROOM_ROWS][ROOM_COLS], int px, int py) {
@@ -55,6 +56,9 @@ int player_update(Player *p, int dx, int dy, const uint8_t tiles[ROOM_ROWS][ROOM
       p->y = ny;
   }
 
+  /* count down iframes */
+  if (p->iframes > 0) p->iframes--;
+
   /* check stairs */
   int cx = p->x + PLAYER_W / 2;
   int cy = p->y + PLAYER_H / 2;
@@ -62,4 +66,11 @@ int player_update(Player *p, int dx, int dy, const uint8_t tiles[ROOM_ROWS][ROOM
   if (ti >= 0 && (tile_props(ti) & TILE_STAIR)) return 1;
 
   return 0;
+}
+
+void player_take_damage(Player *p) {
+  if (p->iframes > 0) return;
+  p->hp--;
+  if (p->hp < 0) p->hp = 0;
+  p->iframes = 45; /* ~0.75s at 60fps */
 }

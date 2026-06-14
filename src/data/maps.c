@@ -8,7 +8,7 @@
 
 #include "maps.h"
 
-/* Overworld — grass with wall border, stairs at center, sword at (5,6) */
+/* Overworld — grass with wall border, stairs at center, sword at (7,5) */
 const Room OVERWORLD = {
   .is_dungeon = 0,
   .tiles = {
@@ -23,15 +23,17 @@ const Room OVERWORLD = {
     {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
     {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
     {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
-  }
+  },
+  .spawn_count = 1,
+  .spawns = { { .col = 4, .row = 3, .type = ENT_MOBLIN } },
 };
 
-/* Dungeon boss room */
+/* Dungeon boss room — boss at center, stairs at (1,1) to return */
 const Room DUNGEON_BOSS = {
   .is_dungeon = 1,
   .tiles = {
     {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3},
-    {3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3},
+    {3,4,2,2,2,2,2,2,2,2,2,2,2,2,2,3},
     {3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3},
     {3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3},
     {3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3},
@@ -41,5 +43,7 @@ const Room DUNGEON_BOSS = {
     {3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3},
     {3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3},
     {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3},
-  }
+  },
+  .spawn_count = 1,
+  .spawns = { { .col = 7, .row = 5, .type = ENT_BOSS } },
 };
