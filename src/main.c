@@ -3,6 +3,8 @@
 #include "render.h"
 #include "room.h"
 #include "data/maps.h"
+#include "input.h"
+#include "player.h"
 
 #define WINDOW_SCALE 2
 
@@ -33,25 +35,46 @@ int main(void) {
 
   room_enter(&OVERWORLD);
 
+  Player player;
+  player_place(&player, 7, 5);
+
   int running = 1;
   SDL_Event e;
+  InputState input = {0};
   while (running) {
     while (SDL_PollEvent(&e)) {
       if (e.type == SDL_QUIT) running = 0;
-      if (e.type == SDL_KEYDOWN) {
-        if (e.key.keysym.sym == SDLK_ESCAPE) running = 0;
-        if (e.key.keysym.sym == SDLK_1) room_enter(&OVERWORLD);
-        if (e.key.keysym.sym == SDLK_2) room_enter(&DUNGEON_BOSS);
-      }
+      if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) running = 0;
     }
 
     room_update();
+
+    if (!room_is_transitioning()) {
+      input_poll(&input);
+
+      int dx = input.right - input.left;
+      int dy = input.down - input.up;
+
+      if (room_current()) {
+        if (player_update(&player, dx, dy, room_current()->tiles)) {
+          if (room_current() == &OVERWORLD)
+            room_enter(&DUNGEON_BOSS);
+          else
+            room_enter(&OVERWORLD);
+          player_place(&player, 7, 5);
+        }
+      }
+    }
 
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
     SDL_RenderClear(ren);
 
     if (room_current())
       render_room(ren, room_current());
+
+    /* draw player */
+    int sprite = player.has_sword ? SPRITE_HERO_SWORD : SPRITE_HERO;
+    render_sprite(ren, sprite, player.x, player.y, player.dir == 3);
 
     /* fade overlay */
     int alpha = room_fade_alpha();
