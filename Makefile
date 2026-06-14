@@ -4,8 +4,8 @@ LDFLAGS = $(shell sdl2-config --libs)
 
 SRCDIR  = src
 OBJDIR  = build
-SRCS    = $(wildcard $(SRCDIR)/*.c)
-OBJS    = $(SRCS:$(SRCDIR)/%.c=$(OBJDIR)/%.o)
+SRCS    = $(shell find $(SRCDIR) -name '*.c')
+OBJS    = $(patsubst $(SRCDIR)/%.c,$(OBJDIR)/%.o,$(SRCS))
 TARGET  = legendarius
 
 .PHONY: all clean run
@@ -16,6 +16,7 @@ $(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 $(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 $(OBJDIR):
