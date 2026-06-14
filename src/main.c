@@ -7,6 +7,7 @@
 #include "player.h"
 #include "entity.h"
 #include "items.h"
+#include "combat.h"
 
 #define WINDOW_SCALE 2
 
@@ -75,6 +76,11 @@ int main(void) {
       /* item pickups */
       if (r) item_check_pickup(&player, r);
 
+      /* sword swing */
+      if (player.has_sword && input.b)
+        combat_swing_start(&player);
+      combat_swing_update();
+
       /* update entities */
       entity_update_all(player.x, player.y);
 
@@ -98,6 +104,10 @@ int main(void) {
       if (!e->alive) continue;
       render_sprite(ren, e->sprite_idx, e->x, e->y, e->dir == 2);
     }
+
+    /* sword swing arc */
+    if (player.has_sword)
+      combat_swing_render(ren);
 
     /* draw player (blink during iframes) */
     if (player.iframes == 0 || (player.iframes / 4) % 2 == 0) {
