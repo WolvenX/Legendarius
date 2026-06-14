@@ -27,6 +27,7 @@ int render_init(SDL_Renderer *ren, const char *path) {
     fprintf(stderr, "SDL_LoadBMP(%s): %s\n", path, SDL_GetError());
     return -1;
   }
+  SDL_SetColorKey(surf, SDL_TRUE, SDL_MapRGB(surf->format, 0, 0, 0));
   g_tileset = SDL_CreateTextureFromSurface(ren, surf);
   g_tex_w = surf->w;
   SDL_FreeSurface(surf);
@@ -34,6 +35,7 @@ int render_init(SDL_Renderer *ren, const char *path) {
     fprintf(stderr, "SDL_CreateTextureFromSurface: %s\n", SDL_GetError());
     return -1;
   }
+  SDL_SetTextureBlendMode(g_tileset, SDL_BLENDMODE_BLEND);
   return 0;
 }
 
