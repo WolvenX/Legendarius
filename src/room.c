@@ -1,18 +1,22 @@
 #include <stddef.h>
+#include <string.h>
 #include "room.h"
 
 #define FADE_FRAMES 20
 
-static const Room *g_room = NULL;
-static int g_fade = 0; /* 0 = not fading; positive = fading out; negative = fading in */
+static Room g_room;                  /* mutable copy */
+static int  g_fade = 0;              /* 0=not fading, positive=fade-out, negative=fade-in */
+static int  g_initialized = 0;
 
-const Room *room_current(void) {
-  return g_room;
+Room *room_current(void) {
+  return g_initialized ? &g_room : NULL;
 }
 
-void room_enter(const Room *room) {
-  g_room  = room;
-  g_fade  = FADE_FRAMES; /* start fade-out */
+void room_enter(const Room *tmpl) {
+  if (tmpl)
+    memcpy(&g_room, tmpl, sizeof(Room));
+  g_initialized = 1;
+  g_fade = FADE_FRAMES;
 }
 
 int room_update(void) {
@@ -21,7 +25,7 @@ int room_update(void) {
   if (g_fade > 0) {
     g_fade--;
     if (g_fade == 0)
-      g_fade = -FADE_FRAMES; /* reached black, start fade-in */
+      g_fade = -FADE_FRAMES;
   } else {
     g_fade++;
   }
@@ -30,11 +34,8 @@ int room_update(void) {
 
 int room_fade_alpha(void) {
   if (g_fade == 0) return 0;
-  if (g_fade > 0) {
-    /* fading out: 0 → 255 */
+  if (g_fade > 0)
     return (255 * (FADE_FRAMES - g_fade)) / FADE_FRAMES;
-  }
-  /* fading in: 255 → 0 */
   return (255 * (FADE_FRAMES + g_fade)) / FADE_FRAMES;
 }
 

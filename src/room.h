@@ -3,11 +3,11 @@
 
 #include "data/tiles.h"
 
-/* Get current room */
-const Room *room_current(void);
+/* Get a mutable pointer to the current room. */
+Room *room_current(void);
 
-/* Switch rooms with fade transition. */
-void room_enter(const Room *room);
+/* Switch rooms with fade transition. Copies template into mutable room. */
+void room_enter(const Room *tmpl);
 
 /* Call each frame; returns 1 while fading. */
 int  room_update(void);

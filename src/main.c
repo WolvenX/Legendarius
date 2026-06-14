@@ -6,6 +6,7 @@
 #include "input.h"
 #include "player.h"
 #include "entity.h"
+#include "items.h"
 
 #define WINDOW_SCALE 2
 
@@ -54,21 +55,25 @@ int main(void) {
     if (!room_is_transitioning()) {
       input_poll(&input);
 
+      Room *r = room_current();
+
       /* player movement */
       int dx = input.right - input.left;
       int dy = input.down - input.up;
-      if (room_current()) {
-        if (player_update(&player, dx, dy, room_current()->tiles)) {
-          if (room_current() == &OVERWORLD) {
-            room_enter(&DUNGEON_BOSS);
-            entity_spawn_room(&DUNGEON_BOSS);
-          } else {
-            room_enter(&OVERWORLD);
-            entity_spawn_room(&OVERWORLD);
-          }
-          player_place(&player, 7, 5);
+      if (r && player_update(&player, dx, dy, r->tiles)) {
+        if (r->is_dungeon) {
+          room_enter(&OVERWORLD);
+          entity_spawn_room(&OVERWORLD);
+        } else {
+          room_enter(&DUNGEON_BOSS);
+          entity_spawn_room(&DUNGEON_BOSS);
         }
+        player_place(&player, 7, 5);
+        r = room_current();
       }
+
+      /* item pickups */
+      if (r) item_check_pickup(&player, r);
 
       /* update entities */
       entity_update_all(player.x, player.y);
@@ -91,8 +96,7 @@ int main(void) {
     for (int i = 0; i < g_entity_count; i++) {
       Entity *e = &g_entities[i];
       if (!e->alive) continue;
-      int flip = (e->dir == 3) ? 0 : 1; /* flip when facing left */
-      render_sprite(ren, e->sprite_idx, e->x, e->y, flip);
+      render_sprite(ren, e->sprite_idx, e->x, e->y, e->dir == 2);
     }
 
     /* draw player (blink during iframes) */
