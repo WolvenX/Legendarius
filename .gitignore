@@ -3,3 +3,4 @@ legendarius
 *.swp
 .DS_Store
 build/
+gen_tileset
