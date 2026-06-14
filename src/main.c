@@ -36,6 +36,7 @@ int main(void) {
     SDL_DestroyRenderer(ren); SDL_DestroyWindow(win); SDL_Quit(); return 1;
   }
 
+  int boss_heart_dropped = 0;
   room_enter(&OVERWORLD);
   entity_spawn_room(&OVERWORLD);
 
@@ -66,6 +67,7 @@ int main(void) {
           room_enter(&OVERWORLD);
           entity_spawn_room(&OVERWORLD);
         } else {
+          boss_heart_dropped = 0;
           room_enter(&DUNGEON_BOSS);
           entity_spawn_room(&DUNGEON_BOSS);
         }
@@ -90,6 +92,18 @@ int main(void) {
         player_take_damage(&player);
 
       entity_cleanup();
+
+      /* boss death → drop heart */
+      if (r && r->is_dungeon && !boss_heart_dropped) {
+        int boss_alive = 0;
+        for (int i = 0; i < g_entity_count; i++)
+          if (g_entities[i].alive && g_entities[i].sprite_idx == SPRITE_BOSS)
+            boss_alive = 1;
+        if (!boss_alive) {
+          r->tiles[5][7] = TILE_HEART;
+          boss_heart_dropped = 1;
+        }
+      }
     }
 
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
